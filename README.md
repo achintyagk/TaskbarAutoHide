@@ -5,8 +5,6 @@ can show this error:
 
 <img src="assets/error.png" width="470" alt="Taskbar error: A toolbar is already hidden on this side of your screen. You can have only one auto-hide toolbar per side.">
 
-> A toolbar is already hidden on this side of your screen. You can have only one auto-hide toolbar per side.
-
 After that, the taskbar stops auto-hiding until you go to Settings > Personalization >
 Taskbar and uncheck and recheck "Automatically hide the taskbar". This tool does that
 for you.
@@ -15,7 +13,7 @@ for you.
 
 ## What's included
 
-**TaskbarAutoHide.exe** just turns auto-hide off and back on. Run this if you just want to fix the issue once. Next time the error pops up, run this again. It has no window. It just fixes the issue and exits.
+**TaskbarAutoHide.exe** turns auto-hide off and back on, and closes the error message if it's still on screen. Run this if you just want to fix the issue once. Next time the error pops up, run this again. It has no window. It just fixes the issue and exits.
 
 **TaskbarAutoHideSettings.exe** creates a scheduled task that runs the fix automatically whenever your PC wakes up. You can also set it to run when you sign in or unlock your PC if required. You can set a delay for the fix in case your monitors take a while to connect. The default settings should work fine for most people. You can also use this GUI to update or remove the task, or to just run the fix instantly.
 
@@ -34,7 +32,7 @@ If you'd rather not, you can build the programs yourself (see below).
 
 ## Uninstalling
 
-Run TaskbarAutoHideSettings.exe, click **Remove task**, then delete the folder with the exe files.
+Run TaskbarAutoHideSettings.exe, click **Remove task**, then delete the folder.
 
 ## Requirements
 

@@ -1,13 +1,15 @@
 using System;
+using System.Diagnostics;
 using System.Reflection;
+using System.Text;
 using System.Runtime.InteropServices;
 using System.Threading;
 
 [assembly: AssemblyTitle("Taskbar Auto-Hide")]
 [assembly: AssemblyProduct("Taskbar Auto-Hide")]
 [assembly: AssemblyCopyright("Copyright (c) 2026 Achintya Giridhar Kini (https://achintya.design/)")]
-[assembly: AssemblyVersion("1.1.0.0")]
-[assembly: AssemblyFileVersion("1.1.0.0")]
+[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyFileVersion("1.2.0.0")]
 
 static class Program
 {
@@ -35,6 +37,40 @@ static class Program
     const uint ABM_SETSTATE    = 0x0A;
     const uint ABS_AUTOHIDE    = 0x01;
     const uint ABS_ALWAYSONTOP = 0x02;
+
+    delegate bool EnumProc(IntPtr hWnd, IntPtr lParam);
+
+    [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc proc, IntPtr lParam);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
+    [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+    [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h, uint msg, IntPtr w, IntPtr l);
+    const uint WM_CLOSE = 0x0010;
+
+    // Closes Explorer's leftover Taskbar error dialog.
+    static void DismissErrorDialog()
+    {
+        EnumWindows(delegate(IntPtr h, IntPtr l)
+        {
+            if (!IsWindowVisible(h)) return true;
+            var cls = new StringBuilder(64);
+            var title = new StringBuilder(64);
+            GetClassName(h, cls, 64);
+            GetWindowText(h, title, 64);
+            if (cls.ToString() != "#32770" || title.ToString() != "Taskbar") return true;
+
+            uint pid;
+            GetWindowThreadProcessId(h, out pid);
+            try
+            {
+                if (Process.GetProcessById((int)pid).ProcessName.Equals("explorer", StringComparison.OrdinalIgnoreCase))
+                    PostMessage(h, WM_CLOSE, IntPtr.Zero, IntPtr.Zero);
+            }
+            catch { }
+            return true;
+        }, IntPtr.Zero);
+    }
 
     static APPBARDATA NewData(IntPtr taskbar)
     {
@@ -71,11 +107,14 @@ static class Program
                 continue;
             }
 
+            DismissErrorDialog();
             SetTaskbarState(taskbar, ABS_ALWAYSONTOP);
             Thread.Sleep(500);
             SetTaskbarState(taskbar, ABS_AUTOHIDE | ABS_ALWAYSONTOP);
             Thread.Sleep(500);
 
+            Thread.Sleep(500);
+            DismissErrorDialog();
             if (IsAutoHideOn(taskbar)) return 0;
         }
         return 1;
